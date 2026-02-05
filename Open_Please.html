@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root {
+      --bg1: #ff5f9e;
+      --bg2: #ffb3c7;
+      --card: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.28);
+      --text: #ffffff;
+      --shadow: rgba(0, 0, 0, 0.18);
+      --yes: #22c55e;
+      --no: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      overflow: hidden;
+      background: radial-gradient(1200px 800px at 20% 20%, #ffd1e2 0%, transparent 60%),
+                  radial-gradient(900px 700px at 80% 30%, #ffc1d6 0%, transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    /* subtle sparkle */
+    .sparkles {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1px),
+        radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px);
+      background-size: 60px 60px, 110px 110px;
+      background-position: 0 0, 20px 30px;
+      filter: blur(0.2px);
+      opacity: 0.7;
+      pointer-events: none;
+      animation: drift 18s linear infinite;
+    }
+    @keyframes drift {
+      from { transform: translate3d(0,0,0); }
+      to   { transform: translate3d(-80px, -60px, 0); }
+    }
+
+    /* floating hearts */
+    .hearts {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .heart {
+      position: absolute;
+      width: 18px; height: 18px;
+      transform: rotate(45deg);
+      opacity: 0.9;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.15));
+      animation: floatUp linear infinite;
+    }
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 50%;
+    }
+    .heart { background: rgba(255,255,255,0.95); }
+    .heart::before { left: -9px; top: 0; }
+    .heart::after  { left: 0; top: -9px; }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(45deg) scale(var(--s,1)); opacity: 0; }
+      10%  { opacity: var(--o,0.9); }
+      100% { transform: translateY(-20vh) rotate(45deg) scale(var(--s,1)); opacity: 0; }
+    }
+
+    /* center card */
+    .wrap {
+      position: relative;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: min(560px, 94vw);
+      padding: 28px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px var(--shadow);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+    h1 {
+      margin: 6px 0 10px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin: 0 0 20px;
+      opacity: 0.92;
+      font-size: clamp(14px, 2.2vw, 16px);
+      line-height: 1.4;
+    }
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.08s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.18);
+      user-select: none;
+    }
+    button:active { transform: translateY(1px) scale(0.99); }
+    .yes { background: linear-gradient(135deg, #16a34a, var(--yes)); }
+    .no  { background: linear-gradient(135deg, #dc2626, var(--no)); }
+
+    .msg {
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 28px;
+    }
+    .tiny {
+      margin-top: 6px;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    /* confetti */
+    .confetti {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+    .confetti.on { display: block; }
+    .piece {
+      position: absolute;
+      width: 10px; height: 14px;
+      border-radius: 3px;
+      opacity: 0.95;
+      animation: confettiFall 1.6s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      from { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+      to   { transform: translateY(110vh) rotate(520deg); opacity: 0.9; }
+    }
+
+    /* mobile tweaks */
+    @media (max-width: 420px) {
+      .card { padding: 22px 18px; border-radius: 20px; }
+      button { width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="wrap">
+    <div class="card" role="dialog" aria-label="Valentine question">
+      <div style="font-size:36px; line-height:1;">💌</div>
+      <h1>Will you be my Valentine?</h1>
+     
+      <div class="buttons">
+        <button class="yes" id="yesBtn">Yes 💖</button>
+        <button class="no" id="noBtn">No 🙈</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+      <div class="tiny" id="tiny"></div>
+    </div>
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <script>
+    // Floating hearts background
+    const heartsWrap = document.getElementById("hearts");
+    const HEART_COUNT = 26;
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    for (let i = 0; i < HEART_COUNT; i++) {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.style.left = rand(0, 100) + "vw";
+      h.style.animationDuration = rand(7, 16) + "s";
+      h.style.animationDelay = rand(-16, 0) + "s";
+      h.style.setProperty("--s", rand(0.7, 1.5).toFixed(2));
+      h.style.setProperty("--o", rand(0.25, 0.9).toFixed(2));
+      h.style.opacity = rand(0.25, 0.9).toFixed(2);
+      heartsWrap.appendChild(h);
+    }
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const msg    = document.getElementById("msg");
+    const tiny   = document.getElementById("tiny");
+    const confetti = document.getElementById("confetti");
+
+    // Make "No" button playfully dodge
+    let dodges = 0;
+    const noTexts = [
+      "No 🙈", "Are you sure? 😅", "Think again 🥺", "Pls? 👉👈", "Ok last chance 😭"
+    ];
+
+    function dodgeNo() {
+      dodges++;
+      const x = rand(-120, 120);
+      const y = rand(-70, 70);
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+      noBtn.textContent = noTexts[Math.min(dodges, noTexts.length - 1)];
+      if (dodges >= 5) {
+        // After enough dodges, gently make it harder to click
+        noBtn.style.filter = "grayscale(0.4) brightness(0.9)";
+      }
+    }
+
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("click", (e) => {
+      // On touch devices there's no hover, so dodge on click too
+      dodgeNo();
+      msg.textContent = "Hehe… that button is shy today 😄";
+      tiny.textContent = "Try the other one 😇";
+    });
+
+    // Confetti generator
+    function launchConfetti() {
+      confetti.classList.add("on");
+      confetti.innerHTML = "";
+      const colors = ["#ffffff", "#ffd1e8", "#ff7ab6", "#ffe4f1", "#ff3d8d"];
+
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.style.left = rand(0, 100) + "vw";
+        p.style.animationDelay = rand(0, 0.6) + "s";
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.transform = `translateY(-20vh) rotate(${rand(0, 360)}deg)`;
+        p.style.width = rand(7, 12) + "px";
+        p.style.height = rand(10, 18) + "px";
+        confetti.appendChild(p);
+      }
+
+      setTimeout(() => confetti.classList.remove("on"), 2200);
+    }
+
+    yesBtn.addEventListener("click", () => {
+      msg.textContent = "Yaaay! 💞 Best Valentine ever! 😄";
+        launchConfetti();
+      // Reset No button position so it doesn't stay floating
+      noBtn.style.transform = "translate(0,0)";
+      noBtn.textContent = "No 🙈";
+      dodges = 0;
+    });
+  </script>
+</body>
+</html>
